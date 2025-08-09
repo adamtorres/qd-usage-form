@@ -5,4 +5,8 @@
 
 {% block content %}
     Hello World!
+<ul>
+<li><a href="{% url "usage:usage_group_create" %}">Create Usage Group</a></li>
+<li><a href="{% url "usage:usage_group_list" %}">List Usage Groups</a></li>
+</ul>
 {% endblock %}

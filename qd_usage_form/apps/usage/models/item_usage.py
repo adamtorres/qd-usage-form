@@ -21,7 +21,8 @@ class ItemUsage(models.Model):
         OTHER: "Other",
     }
 
-    usage_group = models.ForeignKey("usage.UsageGroup", on_delete=models.CASCADE)
+    usage_group = models.ForeignKey(
+        "usage.UsageGroup", on_delete=models.CASCADE, related_name="used_items", related_query_name="used_items")
     for_dow = models.CharField(max_length=1024, choices=FOR_DOW_CHOICES, default=NO_SPECIFIC_DAY, blank=False)
     for_other_dow = models.TextField(help_text="For when for_dow is 'other'.", null=True, blank=True)
     donated = models.BooleanField(default=False, help_text="Item was donated.  Price is likely 0.")

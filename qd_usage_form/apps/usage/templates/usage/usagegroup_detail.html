@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Group{% endblock %}
+
+{% block content %}
+    Date range: {{ object }}
+<ul>
+    <li><a href="{% url "usage:usage_group_update" pk=object.pk %}">Edit</a></li>
+    <li><a href="{% url "usage:usage_group_list" %}">Group list</a></li>
+    <li><a href="{% url "usage:homepage" %}">Homepage</a></li>
+</ul>
+{% endblock %}
