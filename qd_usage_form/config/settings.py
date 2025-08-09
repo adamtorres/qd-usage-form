@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     'django_extensions',
     'usage.apps.UsageConfig',
 ]
@@ -132,6 +133,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 SHELL_PLUS_IMPORTS = [
     # 'from some_app import some_module as renamed_module',
     # 'import some_app',
+    "datetime",
 ]
 SHELL_PLUS_PRINT_SQL_TRUNCATE = 0
 RUNSERVER_PLUS_PRINT_SQL_TRUNCATE = 0

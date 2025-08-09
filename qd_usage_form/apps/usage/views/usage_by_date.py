@@ -1,0 +1,21 @@
+import datetime
+
+from django.views import generic
+
+from .. import models as u_models
+
+
+class UsageByDateView(generic.TemplateView):
+    template_name = "usage/usage_by_date.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Get last month and current month
+        first_of_current_month = datetime.date.today().replace(day=1)
+        first_of_last_month = (first_of_current_month - datetime.timedelta(days=1)).replace(day=1)
+        last_of_current_month = (first_of_current_month + datetime.timedelta(days=32)).replace(day=1) - datetime.timedelta(days=1)
+        context["start_date"] = first_of_last_month
+        context["end_date"] = last_of_current_month
+        context["totals"] = u_models.ItemUsage.objects.total_for_date(first_of_last_month, last_of_current_month)
+        context["by_date"] = u_models.ItemUsage.objects.group_by_for_date(first_of_last_month, last_of_current_month)
+        return context

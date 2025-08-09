@@ -1,7 +1,35 @@
 import datetime
+import typing
 
 import dateparser
 from django.db import models
+
+
+class ItemUsageManager(models.Manager):
+    def get_for_date(self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None):
+        if for_date_last:
+            kwargs = {"for_date__range": [min(for_date, for_date_last), max(for_date, for_date_last)]}
+        else:
+            kwargs = {"for_date": for_date}
+        return self.filter(**kwargs).order_by("usage_group__start_date")
+
+    def total_for_date(self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None):
+        qs = self.get_for_date(for_date, for_date_last=for_date_last)
+        qs = qs.aggregate(
+            count=models.Count("id"),
+            first_date=models.Min("for_date"),
+            last_date=models.Max("for_date"),
+            total=models.Sum("price"),
+        )
+        return qs
+
+    def group_by_for_date(self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None):
+        qs = self.get_for_date(for_date, for_date_last=for_date_last).order_by()
+        qs = qs.values("for_date").annotate(
+            count=models.Count("id"),
+            total=models.Sum("price"),
+        )
+        return qs
 
 
 class ItemUsage(models.Model):
@@ -41,6 +69,8 @@ class ItemUsage(models.Model):
     price = models.DecimalField(max_digits=9, decimal_places=4, default=0)
     description = models.CharField(max_length=1024, default="", blank=True)
     for_date = models.DateField(blank=True, null=True)
+
+    objects = ItemUsageManager()
 
     def __str__(self):
         _str = ""
