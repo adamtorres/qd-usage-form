@@ -5,7 +5,15 @@
 
 {% block content %}
     Date range: {{ object }}
+<div>
 <ul>
+    {% for iu in object.used_items.all %}
+        <li><a href="{% url "usage:item_usage_update" group_pk=object.pk pk=iu.pk %}">{{ iu }}</a></li>
+    {% endfor %}
+</ul>
+</div>
+<ul>
+    <li><a href="{% url "usage:item_usage_create" group_pk=object.pk %}">Add item</a></li>
     <li><a href="{% url "usage:usage_group_update" pk=object.pk %}">Edit</a></li>
     <li><a href="{% url "usage:usage_group_list" %}">Group list</a></li>
     <li><a href="{% url "usage:homepage" %}">Homepage</a></li>

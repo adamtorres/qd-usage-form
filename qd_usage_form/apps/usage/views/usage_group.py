@@ -9,8 +9,7 @@ class UsageGroupCreateView(generic.CreateView):
     fields = ["start_date", "end_date"]
 
     def get_success_url(self):
-        # TODO: Change this to the ItemUsageCreateView when it exists.
-        return urls.reverse("usage:usage_group_detail", args=(self.object.id,))
+        return urls.reverse("usage:item_usage_create", args=(self.object.id,))
 
 
 class UsageGroupDetailView(generic.DetailView):
@@ -21,11 +20,6 @@ class UsageGroupDetailView(generic.DetailView):
         qs = super().get_queryset()
         qs = qs.prefetch_related("used_items")
         return qs
-
-    # def get_context_data(self, **kwargs):
-    #     context = super().get_context_data(**kwargs)
-    #     # TODO: get
-    #     return context
 
 
 class UsageGroupListView(generic.ListView):

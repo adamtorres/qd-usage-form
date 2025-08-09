@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if object.id %}Edit{% else %}Create{% endif %} Item{% endblock %}
+
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="Save">
+</form>
+
+<ul>
+{% if object.id %}
+    <li><a href="{% url "usage:usage_group_detail" pk=group_pk %}">Cancel and go to group detail</a></li>
+{% else %}
+    <li><a href="{% url "usage:usage_group_detail" pk=group_pk %}">Cancel and go back to group</a></li>
+{% endif %}
+    <li><a href="{% url "usage:homepage" %}">Homepage</a></li>
+</ul>
+
+{% endblock %}
