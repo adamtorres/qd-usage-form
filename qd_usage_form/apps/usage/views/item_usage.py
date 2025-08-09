@@ -1,12 +1,12 @@
 from django import urls
 from django.views import generic
 
-from .. import models as u_models
+from .. import forms as u_forms, models as u_models
 
 
 class ItemUsageCreateView(generic.CreateView):
     model = u_models.ItemUsage
-    fields = ["usage_group", "for_dow", "for_other_dow", "donated", "estimate", "price", "description"]
+    form_class = u_forms.ItemUsageForm
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -45,7 +45,7 @@ class ItemUsageListView(generic.ListView):
 
 class ItemUsageUpdateView(generic.UpdateView):
     model = u_models.ItemUsage
-    fields = ["usage_group", "for_dow", "for_other_dow", "donated", "estimate", "price", "description"]
+    form_class = u_forms.ItemUsageForm
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

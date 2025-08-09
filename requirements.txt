@@ -15,3 +15,6 @@ django-extensions
 
 # Used by runserver_plus
 Werkzeug
+
+# interprets "1 year" and such for simple human readable settings.
+dateparser
