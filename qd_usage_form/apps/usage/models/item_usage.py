@@ -60,6 +60,17 @@ class ItemUsage(models.Model):
         NEXT_FRIDAY: 11,
     }
 
+    CONGREGATE = "congregate"
+    BAKERY = "bakery"
+    NONFOOD = "nonfood"
+    OTHER = "other"
+    CATEGORY_CHOICES = {
+        CONGREGATE: "Congregate",
+        BAKERY: "Bakery",
+        NONFOOD: "Nonfood",
+        OTHER: "Other",
+    }
+
     usage_group = models.ForeignKey(
         "usage.UsageGroup", on_delete=models.CASCADE, related_name="used_items", related_query_name="used_items")
     for_dow = models.CharField(max_length=1024, choices=FOR_DOW_CHOICES, default=NO_SPECIFIC_DAY, blank=False)
@@ -69,6 +80,7 @@ class ItemUsage(models.Model):
     price = models.DecimalField(max_digits=9, decimal_places=4, default=0)
     description = models.CharField(max_length=1024, default="", blank=True)
     for_date = models.DateField(blank=True, null=True)
+    category = models.CharField(max_length=1024, choices=CATEGORY_CHOICES, default=CONGREGATE, blank=False)
 
     objects = ItemUsageManager()
 

@@ -6,7 +6,7 @@ from .. import models as u_models
 
 class UsageGroupCreateView(generic.CreateView):
     model = u_models.UsageGroup
-    fields = ["start_date", "end_date"]
+    fields = ["start_date", "end_date", "name_on_form"]
 
     def get_success_url(self):
         return urls.reverse("usage:item_usage_create", args=(self.object.id,))
@@ -53,7 +53,7 @@ class UsageGroupListView(generic.ListView):
 
 class UsageGroupUpdateView(generic.UpdateView):
     model = u_models.UsageGroup
-    fields = ["start_date", "end_date"]
+    fields = ["start_date", "end_date", "name_on_form"]
 
     def get_queryset(self):
         # gets the related items in one query to speed things up.

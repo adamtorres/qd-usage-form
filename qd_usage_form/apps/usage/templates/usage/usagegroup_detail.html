@@ -4,7 +4,7 @@
 {% block title %}Group{% endblock %}
 
 {% block content %}
-    Date range: {{ object }}
+    <p>Date range: {{ object }}</p>
 <div>
 <ul>
     {% for iu in object.used_items.all %}
