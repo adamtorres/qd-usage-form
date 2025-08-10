@@ -15,6 +15,7 @@
 <ul>
     <li><a href="{% url "usage:item_usage_create" group_pk=object.pk %}">Add item</a></li>
     <li><a href="{% url "usage:usage_group_update" pk=object.pk %}">Edit</a></li>
+    <li><a href="{% url "usage:usage_group_delete" pk=object.pk %}">Delete</a></li>
     <li><a href="{% url "usage:usage_group_list" %}">Group list</a></li>
     <li><a href="{% url "usage:homepage" %}">Homepage</a></li>
 </ul>

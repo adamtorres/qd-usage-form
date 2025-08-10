@@ -14,6 +14,7 @@ urlpatterns = [
     urls.path("group/new", u_views.UsageGroupCreateView.as_view(), name="usage_group_create"),
     urls.path("group/<int:pk>", u_views.UsageGroupDetailView.as_view(), name="usage_group_detail"),
     urls.path("group/<int:pk>/edit", u_views.UsageGroupUpdateView.as_view(), name="usage_group_update"),
+    urls.path("group/<int:pk>/delete", u_views.UsageGroupDeleteView.as_view(), name="usage_group_delete"),
 
     urls.path("group/<int:group_pk>/item/new", u_views.ItemUsageCreateView.as_view(), name="item_usage_create"),
     urls.path("group/<int:group_pk>/item/<int:pk>", u_views.ItemUsageDetailView.as_view(), name="item_usage_detail"),

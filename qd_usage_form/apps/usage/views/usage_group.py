@@ -12,6 +12,18 @@ class UsageGroupCreateView(generic.CreateView):
         return urls.reverse("usage:item_usage_create", args=(self.object.id,))
 
 
+class UsageGroupDeleteView(generic.DeleteView):
+    model = u_models.UsageGroup
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.object.total())
+        return context
+
+    def get_success_url(self):
+        return urls.reverse("usage:usage_group_list")
+
+
 class UsageGroupDetailView(generic.DetailView):
     model = u_models.UsageGroup
 
@@ -24,6 +36,19 @@ class UsageGroupDetailView(generic.DetailView):
 
 class UsageGroupListView(generic.ListView):
     model = u_models.UsageGroup
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["usage_groups"] = []
+        for obj in context["object_list"]:
+            total = obj.total()
+            context["usage_groups"].append({
+                "ug": obj,
+                "total": total["total"],
+                "first_date": total["first_date"],
+                "last_date": total["last_date"],
+            })
+        return context
 
 
 class UsageGroupUpdateView(generic.UpdateView):

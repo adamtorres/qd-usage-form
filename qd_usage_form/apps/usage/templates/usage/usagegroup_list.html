@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
+{% load humanize %}
 
 {% block title %}Group{% endblock %}
 
 {% block content %}
     <ul>
     <li><a href="{% url "usage:usage_group_create" %}">Create Usage Group</a></li>
-    {% for ug in usagegroup_list %}
-        <li><a href="{% url "usage:usage_group_detail" pk=ug.pk %}">{{ ug }}</a></li>
+    {% for ug_details in usage_groups %}
+        <li><a href="{% url "usage:usage_group_detail" pk=ug_details.ug.pk %}">{{ ug_details.ug }} ${{ ug_details.total|floatformat:2|intcomma }}</a></li>
     {% endfor %}
     </ul>
 {% endblock %}
