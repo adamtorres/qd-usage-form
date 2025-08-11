@@ -102,7 +102,8 @@ class ItemUsage(models.Model):
         sd_dow = self.usage_group.start_date.weekday()
         monday = self.usage_group.start_date - datetime.timedelta(days=sd_dow)
         if self.for_dow == self.NO_SPECIFIC_DAY:
-            return None
+            # When no date set, pick the start date of the group so these get included on reports.
+            return self.usage_group.start_date
         if self.for_dow == self.OTHER:
             # Interpret the for_other_dow as a date.  Raise whatever error needed if the result is not a date object.
             return dateparser.parse(self.for_other_dow).date()
