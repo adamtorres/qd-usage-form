@@ -39,6 +39,8 @@ table tr :is(th, td) {
 </tbody>
 </table>
 <ul>
+    <li><a href="{% url "usage:usage_by_date" %}?exclude_recorded=no">Include recorded usages</a></li>
+    <li><a href="{% url "usage:usage_by_date" %}?exclude_recorded=yes">Exclude recorded usages</a></li>
     <li><a href="{% url "usage:homepage" %}">Homepage</a></li>
 </ul>
 {% endblock %}
