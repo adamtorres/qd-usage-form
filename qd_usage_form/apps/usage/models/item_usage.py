@@ -39,6 +39,11 @@ class ItemUsageManager(models.Manager):
         )
         return qs
 
+    def mark_as_recorded(self, start_date: datetime.date, end_date: datetime.date):
+        qs = self.get_for_date(start_date, end_date, exclude_recorded=True)
+        today = datetime.date.today()
+        qs.update(recorded_date=today)
+
 
 class ItemUsage(models.Model):
     NO_SPECIFIC_DAY = "_"

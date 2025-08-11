@@ -1,5 +1,7 @@
 import datetime
 
+import dateparser
+from django import http, urls
 from django.views import generic
 
 from .. import models as u_models
@@ -22,3 +24,14 @@ class UsageByDateView(generic.TemplateView):
         context["by_date"] = u_models.ItemUsage.objects.group_by_for_date(
             first_of_last_month, last_of_current_month, exclude_recorded=exclude_recorded)
         return context
+
+    def post(self, request, *args, **kwargs):
+        try:
+            start_date = dateparser.parse(request.POST.get("start_date")).date()
+            end_date = dateparser.parse(request.POST.get("end_date")).date()
+        except AttributeError:
+            return http.HttpResponseRedirect(urls.reverse("usage:usage_by_date"))
+        logger.critical(f"marking from {start_date} to {end_date}")
+        u_models.ItemUsage.objects.mark_as_recorded(start_date, end_date)
+
+        return http.HttpResponseRedirect(urls.reverse("usage:usage_by_date") + "?" + request.GET.urlencode())
