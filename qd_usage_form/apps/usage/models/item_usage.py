@@ -6,15 +6,21 @@ from django.db import models
 
 
 class ItemUsageManager(models.Manager):
-    def get_for_date(self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None):
+    def get_for_date(
+            self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None,
+            exclude_recorded=False):
         if for_date_last:
             kwargs = {"for_date__range": [min(for_date, for_date_last), max(for_date, for_date_last)]}
         else:
             kwargs = {"for_date": for_date}
+        if exclude_recorded:
+            kwargs["recorded_date__isnull"] = True
         return self.filter(**kwargs).order_by("usage_group__start_date")
 
-    def total_for_date(self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None):
-        qs = self.get_for_date(for_date, for_date_last=for_date_last)
+    def total_for_date(
+            self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None,
+            exclude_recorded=False):
+        qs = self.get_for_date(for_date, for_date_last=for_date_last, exclude_recorded=exclude_recorded)
         qs = qs.aggregate(
             count=models.Count("id"),
             first_date=models.Min("for_date"),
@@ -23,8 +29,10 @@ class ItemUsageManager(models.Manager):
         )
         return qs
 
-    def group_by_for_date(self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None):
-        qs = self.get_for_date(for_date, for_date_last=for_date_last).order_by()
+    def group_by_for_date(
+            self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None,
+            exclude_recorded=False):
+        qs = self.get_for_date(for_date, for_date_last=for_date_last, exclude_recorded=exclude_recorded).order_by()
         qs = qs.values("for_date").annotate(
             count=models.Count("id"),
             total=models.Sum("price"),
@@ -81,6 +89,7 @@ class ItemUsage(models.Model):
     description = models.CharField(max_length=1024, default="", blank=True)
     for_date = models.DateField(blank=True, null=True)
     category = models.CharField(max_length=1024, choices=CATEGORY_CHOICES, default=CONGREGATE, blank=False)
+    recorded_date = models.DateField(null=True, blank=True, default=None)
 
     objects = ItemUsageManager()
 

@@ -5,19 +5,25 @@ from django.db import models
 
 
 class UsageGroupManager(models.Manager):
-    def get_for_date(self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None):
+    def get_for_date(
+            self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None,
+            exclude_recorded=False):
         if for_date_last:
             kwargs = {"used_items__for_date__range": [min(for_date, for_date_last), max(for_date, for_date_last)]}
         else:
             kwargs = {"used_items__for_date": for_date}
+        if exclude_recorded:
+            kwargs["used_items__recorded_date__isnull"] = True
         return self.filter(**kwargs).order_by("start_date").distinct()
 
-    def total_by_name(self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None):
-        ugs = self.get_for_date(for_date, for_date_last=for_date_last)
+    def total_by_name(
+            self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None,
+            exclude_recorded=False):
+        ugs = self.get_for_date(for_date, for_date_last=for_date_last, exclude_recorded=exclude_recorded)
         ugs_ret = []
         for ug in ugs:
-            ug_ret = ug.total()
-            cts = ug.total_by_category()
+            ug_ret = ug.total(exclude_recorded)
+            cts = ug.total_by_category(exclude_recorded)
             ug_ret["categories"] = {}
             for ct in cts:
                 ug_ret["categories"][ct["category"]] = ct["total"]
@@ -42,15 +48,23 @@ class UsageGroup(models.Model):
         return f"{self.start_date} - {self.end_date}"
 
     # TODO: add grouping on name_on_form and used_item.category
-    def total(self):
-        return self.used_items.all().aggregate(
+    def total(self, exclude_recorded=False):
+        if exclude_recorded:
+            kwargs = {"recorded_date__isnull": True}
+        else:
+            kwargs = {}
+        return self.used_items.filter(**kwargs).aggregate(
             total=models.Sum("price"),
             first_date=models.Min("for_date"),
             last_date=models.Max("for_date"),
         )
 
-    def total_by_category(self):
-        return self.used_items.all().values("category").annotate(
+    def total_by_category(self, exclude_recorded=False):
+        if exclude_recorded:
+            kwargs = {"recorded_date__isnull": True}
+        else:
+            kwargs = {}
+        return self.used_items.filter(**kwargs).values("category").annotate(
             total=models.Sum("price"),
             first_date=models.Min("for_date"),
             last_date=models.Max("for_date"),
