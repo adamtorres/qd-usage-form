@@ -60,6 +60,16 @@ class ItemUsageManager(models.Manager):
         )
         return qs
 
+    def group_by_for_date_and_category(
+            self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None,
+            exclude_recorded=False):
+        qs = self.get_for_date(for_date, for_date_last=for_date_last, exclude_recorded=exclude_recorded).order_by()
+        qs = qs.values("for_date", "category").annotate(
+            count=models.Count("for_date"),
+            total=models.Sum("price"),
+        )
+        return qs
+
     def group_by_recorded_date(
             self, recorded_date: datetime.date, recorded_date_last: typing.Union[None, datetime.date] = None):
         qs = self.get_recorded_date(recorded_date, recorded_date_last=recorded_date_last).order_by()

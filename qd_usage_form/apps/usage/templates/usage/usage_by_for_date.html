@@ -13,6 +13,24 @@ table tr :is(th, td) {
     border-bottom: 1px solid black;
     padding: 0.2em;
 }
+.row-week {
+    width: 100%;
+}
+.col-day {
+    display: inline-block;
+    margin: 0;
+    width: 13%;
+    height: 5em;
+    border: 1px solid black;
+    vertical-align: top;
+}
+.detail-day {
+    width: 100%;
+    background-color: lightgray;
+}
+.detail-category {
+
+}
 </style>
 {% endblock %}
 
@@ -52,6 +70,24 @@ table tr :is(th, td) {
         <input type="submit" value="Mark as recorded" name="mark_as_recorded">
     </div>
 </form>
+<div>
+{% for week in calendar_grid %}
+    <div class="row-week">
+    {% for weekday in week %}
+        <div class="col-day">
+        {% if weekday is None %}
+
+        {% else %}
+            <div class="detail-day">{{ weekday.congregate.for_date }}</div>
+            <div class="detail-category">Congregate: ${{ weekday.congregate.total|floatformat:2|intcomma }}</div>
+            <div class="detail-category">Bakery: ${{ weekday.bakery.total|floatformat:2|intcomma }}</div>
+            <div class="detail-category">NonFood: ${{ weekday.nonfood.total|floatformat:2|intcomma }}</div>
+        {% endif %}
+        </div>
+    {% endfor %}
+    </div>
+{% endfor %}
+</div>
 <ul>
     <li><a href="{% url "usage:usage_by_for_date" %}?exclude_recorded=no">Include recorded usages</a></li>
     <li><a href="{% url "usage:usage_by_for_date" %}?exclude_recorded=yes">Exclude recorded usages</a></li>
