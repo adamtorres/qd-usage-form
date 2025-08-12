@@ -17,10 +17,31 @@ class ItemUsageManager(models.Manager):
             kwargs["recorded_date__isnull"] = True
         return self.filter(**kwargs).order_by("usage_group__start_date")
 
+    def get_recorded_date(
+            self, recorded_date: datetime.date, recorded_date_last: typing.Union[None, datetime.date] = None):
+        if recorded_date_last:
+            kwargs = {
+                "recorded_date__range": [
+                    min(recorded_date, recorded_date_last), max(recorded_date, recorded_date_last)]}
+        else:
+            kwargs = {"recorded_date": recorded_date}
+        return self.filter(**kwargs).order_by("usage_group__start_date")
+
     def total_for_date(
             self, for_date: datetime.date, for_date_last: typing.Union[None, datetime.date] = None,
             exclude_recorded=False):
         qs = self.get_for_date(for_date, for_date_last=for_date_last, exclude_recorded=exclude_recorded)
+        qs = qs.aggregate(
+            count=models.Count("for_date", distinct=True),
+            first_date=models.Min("for_date"),
+            last_date=models.Max("for_date"),
+            total=models.Sum("price"),
+        )
+        return qs
+
+    def total_recorded_date(
+            self, recorded_date: datetime.date, recorded_date_last: typing.Union[None, datetime.date] = None):
+        qs = self.get_recorded_date(recorded_date, recorded_date_last=recorded_date_last)
         qs = qs.aggregate(
             count=models.Count("for_date", distinct=True),
             first_date=models.Min("for_date"),
@@ -34,9 +55,28 @@ class ItemUsageManager(models.Manager):
             exclude_recorded=False):
         qs = self.get_for_date(for_date, for_date_last=for_date_last, exclude_recorded=exclude_recorded).order_by()
         qs = qs.values("for_date").annotate(
-            count=models.Count("id"),
+            count=models.Count("for_date"),
             total=models.Sum("price"),
         )
+        return qs
+
+    def group_by_recorded_date(
+            self, recorded_date: datetime.date, recorded_date_last: typing.Union[None, datetime.date] = None):
+        qs = self.get_recorded_date(recorded_date, recorded_date_last=recorded_date_last).order_by()
+        overall_qs = qs.values("recorded_date").annotate(
+            count=models.Count("for_date", distinct=True),
+            total=models.Sum("price"),
+        )
+        by_category_qs = qs.values("recorded_date", "category").annotate(
+            total=models.Sum("price"),
+            count=models.Count("for_date", distinct=True),
+            first_date=models.Min("for_date"),
+            last_date=models.Max("for_date"),
+        )
+        qs = {
+            "overall": overall_qs,
+            "categories": by_category_qs,
+        }
         return qs
 
     def mark_as_recorded(self, start_date: datetime.date, end_date: datetime.date):

@@ -8,7 +8,8 @@ app_name = "usage"
 urlpatterns = [
     urls.path("", u_views.UsageHomepageView.as_view(), name="homepage"),
 
-    urls.path("by_date", u_views.UsageByDateView.as_view(), name="usage_by_date"),
+    urls.path("by_for_date", u_views.UsageByForDateView.as_view(), name="usage_by_for_date"),
+    urls.path("by_recorded_date", u_views.UsageByRecordedDateView.as_view(), name="usage_by_recorded_date"),
 
     urls.path("groups", u_views.UsageGroupListView.as_view(), name="usage_group_list"),
     urls.path("group/new", u_views.UsageGroupCreateView.as_view(), name="usage_group_create"),

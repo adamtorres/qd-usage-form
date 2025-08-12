@@ -138,3 +138,6 @@ pg_dump*.sql
 
 # A script used to test ideas before adding them elsewhere.
 **/scratch.py
+
+# Django scripts that I use to test or reset things.  No need to have them in the repo.
+scripts/
