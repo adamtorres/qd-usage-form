@@ -79,7 +79,7 @@ table tr :is(th, td) {
 
         {% else %}
             <div class="detail-day">{{ weekday.congregate.for_date }}</div>
-            <div class="detail-category">Congregate: ${{ weekday.congregate.total|floatformat:2|intcomma }}</div>
+            <div class="detail-category">Cong: ${{ weekday.congregate.total|floatformat:2|intcomma }}</div>
             <div class="detail-category">Bakery: ${{ weekday.bakery.total|floatformat:2|intcomma }}</div>
             <div class="detail-category">NonFood: ${{ weekday.nonfood.total|floatformat:2|intcomma }}</div>
         {% endif %}
