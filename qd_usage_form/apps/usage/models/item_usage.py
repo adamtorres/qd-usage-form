@@ -22,7 +22,7 @@ class ItemUsageManager(models.Manager):
             exclude_recorded=False):
         qs = self.get_for_date(for_date, for_date_last=for_date_last, exclude_recorded=exclude_recorded)
         qs = qs.aggregate(
-            count=models.Count("id"),
+            count=models.Count("for_date", distinct=True),
             first_date=models.Min("for_date"),
             last_date=models.Max("for_date"),
             total=models.Sum("price"),
