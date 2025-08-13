@@ -25,18 +25,25 @@
     <p>Other items on the usage form:</p>
     <ul>
     {% for iu in siblings %}
-        <li class="{% if iu.id == object.id %} highlight {% endif %}">{{ iu }}</li>
+        <li class="{% if iu.id == object.id %} highlight {% endif %}">
+            {% if iu.id == object.id %}
+                {{ iu }}
+            {% else %}
+                <a href="{% url "usage:item_usage_update" group_pk=iu.usage_group.pk pk=iu.pk %}">{{ iu }}</a>
+            {% endif %}
+        </li>
     {% endfor %}
     </ul>
     </div>
     <div class="right-side">
+        <p>Press <code>Ctrl+Alt+1</code> to go to the "For DOW" field.  Press <code>Ctrl+Alt+2</code> to go to the "Description" field.</p>
         <form method="post">
             {% csrf_token %}
             {{ form.as_p }}
-            <input type="submit" value="Save">
             {% if object.id %}
             <input type="submit" value="Save and edit next item" name="save_and_edit_next_item">
             {% endif %}
+            <input type="submit" value="Save">
         </form>
     </div>
 </div>
@@ -49,4 +56,51 @@
     <li><a href="{% url "usage:homepage" %}">Homepage</a></li>
 </ul>
 
+{% endblock %}
+
+{% block body_scripts %}
+<script>
+function filter_keydown(e) {
+    if ((e.key === "1") && (e.altKey) && (e.ctrlKey)) {
+        set_focus("id_for_dow");
+    }
+    if ((e.key === "2") && (e.altKey) && (e.ctrlKey)) {
+        set_focus("id_description");
+    }
+}
+function key_is_not_visible(e) {
+    let ignore = [
+        'ShiftLeft', 'MetaLeft', 'AltLeft', 'ControlLeft',
+        'ShiftRight', 'MetaRight', 'AltRight', 'ControlRight',
+        'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+        'Enter', 'Tab', 'CapsLock',
+        "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"
+    ]
+    return ignore.includes(e.code);
+}
+function key_is_visible(e) {
+    let donot_ignore = [
+        "Backspace", "Space", "Backquote", "Equal", "Minus", "Backslash", "BracketRight", "BracketLeft", "Quote",
+        "Semicolon", "Slash", "Period", "Comma",
+        "KeyA", "KeyB", "KeyC", "KeyD", "KeyE", "KeyF", "KeyG", "KeyH", "KeyI", "KeyJ", "KeyK", "KeyL", "KeyM",
+        "KeyN", "KeyO", "KeyP", "KeyQ", "KeyR", "KeyS", "KeyT", "KeyU", "KeyV", "KeyW", "KeyX", "KeyY", "KeyZ",
+        "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0",
+    ]
+    return donot_ignore.includes(e.code);
+}
+function set_focus(element_id) {
+    document.getElementById(element_id).focus();
+}
+function setup_events() {
+    document.addEventListener('keydown', (event) => {
+        filter_keydown(event);
+    });
+}
+(function() {
+    // onload based on https://stackoverflow.com/a/9899701
+    setup_events();
+    set_focus("id_for_dow");
+})();
+
+</script>
 {% endblock %}
