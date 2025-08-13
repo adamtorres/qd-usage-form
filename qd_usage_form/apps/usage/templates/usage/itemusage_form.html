@@ -3,13 +3,43 @@
 
 {% block title %}{% if object.id %}Edit{% else %}Create{% endif %} Item{% endblock %}
 
-{% block content %}
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <input type="submit" value="Save">
-</form>
+{% block styles %}
+<style>
+.left-side {
+    width: 40%;
+    display: inline-block;
+}
+.right-side {
+    vertical-align: top;
+    display: inline-block;
+}
+.highlight {
+    background-color: yellow;
+}
+</style>
+{% endblock %}
 
+{% block content %}
+<div class="side-by-side">
+    <div class="left-side">
+    <p>Other items on the usage form:</p>
+    <ul>
+    {% for iu in siblings %}
+        <li class="{% if iu.id == object.id %} highlight {% endif %}">{{ iu }}</li>
+    {% endfor %}
+    </ul>
+    </div>
+    <div class="right-side">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <input type="submit" value="Save">
+            {% if object.id %}
+            <input type="submit" value="Save and edit next item" name="save_and_edit_next_item">
+            {% endif %}
+        </form>
+    </div>
+</div>
 <ul>
 {% if object.id %}
     <li><a href="{% url "usage:usage_group_detail" pk=group_pk %}">Cancel and go to group detail</a></li>

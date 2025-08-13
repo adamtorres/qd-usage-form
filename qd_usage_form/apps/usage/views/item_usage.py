@@ -11,6 +11,8 @@ class ItemUsageCreateView(generic.CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["group_pk"] = self.kwargs['group_pk']
+        ug = u_models.UsageGroup.objects.get(id=self.kwargs['group_pk'])
+        context["siblings"] = ug.used_items.all()
         return context
 
     def get_initial(self):
@@ -50,6 +52,8 @@ class ItemUsageUpdateView(generic.UpdateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["group_pk"] = self.kwargs['group_pk']
+        ug = u_models.UsageGroup.objects.get(id=self.kwargs['group_pk'])
+        context["siblings"] = ug.used_items.all()
         return context
 
     def get_queryset(self):
@@ -59,4 +63,11 @@ class ItemUsageUpdateView(generic.UpdateView):
         return qs
 
     def get_success_url(self):
+        if "save_and_edit_next_item" in self.request.POST:
+            use_next_ui = False
+            for ui in self.object.usage_group.used_items.all():
+                if use_next_ui:
+                    return urls.reverse("usage:item_usage_update", args=(self.object.usage_group.id, ui.id))
+                if ui.id == self.object.id:
+                    use_next_ui = True
         return urls.reverse("usage:usage_group_detail", args=(self.object.usage_group.id,))
