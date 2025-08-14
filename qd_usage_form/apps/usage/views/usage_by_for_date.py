@@ -9,33 +9,27 @@ from .. import models as u_models
 
 class UsageByForDateView(generic.TemplateView):
     template_name = "usage/usage_by_for_date.html"
-    def calendar_grid_which_is_overly_complex_and_written_while_i_was_sick(
-            self, start_date, end_date, exclude_recorded=False):
+
+    def calendar_grid(self, start_date, end_date, exclude_recorded=False):
         by_category_qs = u_models.ItemUsage.objects.group_by_for_date_and_category(
             start_date, for_date_last=end_date, exclude_recorded=exclude_recorded)
         weeks = {}
         for i in by_category_qs:
-            week = i["for_date"].isocalendar()[1]
+            # year*100+week to get 202401-202452 and 202501-202552.  Makes it so the calendar works over the divide.
+            week = (i["for_date"].isocalendar()[0] * 100) + i["for_date"].isocalendar()[1]
             weekday = i["for_date"].isocalendar()[2]
             if week not in weeks:
-                weeks[week] = {}
-            if weekday not in weeks[week]:
-                weeks[week][weekday] = []
-            weeks[week][weekday].append(i)
+                sunday_of_week = i["for_date"] - datetime.timedelta(days=weekday)
+                # initialize a week with the dates
+                weeks[week] = [{"date": sunday_of_week + datetime.timedelta(days=i), "empty": True} for i in range(7)]
+            # There's exactly zero or one of each category so no worry of overwriting.
+            weeks[week][weekday][i["category"]] = i
+            weeks[week][weekday].pop("empty", None)
         if not weeks:
             return None
         first_week = min(weeks.keys())
         last_week = max(weeks.keys())
-        calendar_grid = []
-        for week in range(first_week, last_week + 1):
-            one_week = [None, None, None, None, None, None, None]
-            for weekday, weekday_list in weeks[week].items():
-                one_day = {}
-                for i in weekday_list:
-                    one_day[i["category"]] = i
-                one_week[weekday] = one_day
-            calendar_grid.append(one_week)
-        return calendar_grid
+        return [weeks.get(week, [None, None, None, None, None, None, None]) for week in range(first_week, last_week+1)]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -72,7 +66,7 @@ class UsageByForDateView(generic.TemplateView):
             first_of_last_month, last_of_current_month, exclude_recorded=exclude_recorded)
         context["by_date"] = u_models.ItemUsage.objects.group_by_for_date(
             first_of_last_month, last_of_current_month, exclude_recorded=exclude_recorded)
-        context["calendar_grid"] = self.calendar_grid_which_is_overly_complex_and_written_while_i_was_sick(
+        context["calendar_grid"] = self.calendar_grid(
             first_of_last_month, last_of_current_month, exclude_recorded=exclude_recorded)
         return context
 

@@ -75,10 +75,8 @@ table tr :is(th, td) {
     <div class="row-week">
     {% for weekday in week %}
         <div class="col-day">
-        {% if weekday is None %}
-
-        {% else %}
-            <div class="detail-day">{{ weekday.congregate.for_date }}</div>
+        <div class="detail-day">{{ weekday.date }}</div>
+        {% if not weekday.empty %}
             <div class="detail-category">Cong: ${{ weekday.congregate.total|floatformat:2|intcomma }}</div>
             <div class="detail-category">Bakery: ${{ weekday.bakery.total|floatformat:2|intcomma }}</div>
             <div class="detail-category">NonFood: ${{ weekday.nonfood.total|floatformat:2|intcomma }}</div>
