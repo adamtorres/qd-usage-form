@@ -13,6 +13,8 @@
 </ul>
 </div>
 <ul>
+    <li><a href="{% url "usage:usage_group_detail" pk=next_usage_group_pk %}">Next usage group by date/name</a></li>
+    <li><a href="{% url "usage:usage_group_detail" pk=prev_usage_group_pk %}">Previous usage group by date/name</a></li>
     <li><a href="{% url "usage:item_usage_create" group_pk=object.pk %}">Add item</a></li>
     <li><a href="{% url "usage:usage_group_update" pk=object.pk %}">Edit</a></li>
     <li><a href="{% url "usage:usage_group_delete" pk=object.pk %}">Delete</a></li>

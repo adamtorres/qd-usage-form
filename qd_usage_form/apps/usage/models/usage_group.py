@@ -36,6 +36,7 @@ class UsageGroup(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     name_on_form = models.CharField(max_length=1024, default="", blank=True)
+    form_order = models.IntegerField(default=0)
 
     objects = UsageGroupManager()
 

@@ -1,4 +1,5 @@
 from django import urls
+from django.core.exceptions import MultipleObjectsReturned
 from django.views import generic
 
 from .. import models as u_models
@@ -26,6 +27,20 @@ class UsageGroupDeleteView(generic.DeleteView):
 
 class UsageGroupDetailView(generic.DetailView):
     model = u_models.UsageGroup
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        try:
+            next_ug = u_models.UsageGroup.objects.get(form_order=self.object.form_order + 1)
+            context["next_usage_group_pk"] = next_ug.pk
+        except (u_models.UsageGroup.MultipleObjectsReturned, u_models.UsageGroup.DoesNotExist):
+            context["next_usage_group_pk"] = None
+        try:
+            prev_ug = u_models.UsageGroup.objects.get(form_order=self.object.form_order - 1)
+            context["prev_usage_group_pk"] = prev_ug.pk
+        except (u_models.UsageGroup.MultipleObjectsReturned, u_models.UsageGroup.DoesNotExist):
+            context["prev_usage_group_pk"] = None
+        return context
 
     def get_queryset(self):
         # gets the related items in one query to speed things up.

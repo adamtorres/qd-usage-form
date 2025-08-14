@@ -70,4 +70,14 @@ class ItemUsageUpdateView(generic.UpdateView):
                     return urls.reverse("usage:item_usage_update", args=(self.object.usage_group.id, ui.id))
                 if ui.id == self.object.id:
                     use_next_ui = True
+            # If we get here, there is no next ui in this usage group.  Move to next usage group and start on its ui.
+            try:
+                next_ug = u_models.UsageGroup.objects.get(form_order=self.object.usage_group.form_order + 1)
+                # Can have no items?  Not the way the current data was imported.  Don't worry about it for now.
+                next_ugs_first_ui = next_ug.used_items.all().first()
+                return urls.reverse("usage:item_usage_update", args=(next_ug.id, next_ugs_first_ui.id))
+            except (u_models.UsageGroup.MultipleObjectsReturned, u_models.UsageGroup.DoesNotExist):
+                # DoesNotExist is not an error.  Just the end of the forms.
+                # MultipleObjectsReturned is strange but not something I want to deal with in a stop-gap application.
+                pass
         return urls.reverse("usage:usage_group_detail", args=(self.object.usage_group.id,))
