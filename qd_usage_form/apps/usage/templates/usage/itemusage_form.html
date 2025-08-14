@@ -45,6 +45,12 @@
             {% endif %}
             <input type="submit" value="Save">
         </form>
+        {% if object.for_date %}
+        <div>
+        Used on <a href="{% url "usage:usage_on_given_date" given_date=object.for_date %}">{{ object.for_date }}</a>
+        </div>
+        {% endif %}
+
     </div>
 </div>
 <ul>

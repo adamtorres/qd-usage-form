@@ -36,13 +36,14 @@ Given date: {{ given_date }}
 {% for ui in used_items %}
     <tr>
         <td class="right-align">${{ ui.price|floatformat:2|intcomma }}</td>
-        <td>{{ ui.description }}</td>
+        <td><a href="{% url "usage:item_usage_detail" group_pk=ui.usage_group.pk pk=ui.pk %}">{{ ui.description }}</a></td>
         <td>{{ ui.category }}</td>
-        <td>{{ ui.usage_group }}</td>
+        <td><a href="{% url "usage:usage_group_detail" pk=ui.usage_group.pk %}">{{ ui.usage_group }}</a></td>
     </tr>
 {% endfor %}
 </tbody>
 </table>
+<div>Total: ${{ total|floatformat:2|intcomma }}</div>
 </div>
 <ul>
     <li><a href="{% url "usage:homepage" %}">Homepage</a></li>
