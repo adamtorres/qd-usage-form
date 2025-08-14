@@ -1,0 +1,19 @@
+import datetime
+
+import dateparser
+from django import http, urls
+from django.views import generic
+
+from .. import models as u_models
+
+
+class UsageOnGivenDateView(generic.TemplateView):
+    template_name = "usage/usage_on_given_date.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        given_date = dateparser.parse(kwargs["given_date"]).date()
+        context["given_date"] = given_date
+        context["used_items"] = u_models.ItemUsage.objects.filter(
+            for_date=given_date).order_by("usage_group__form_order", "id")
+        return context

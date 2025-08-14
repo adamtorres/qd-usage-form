@@ -21,4 +21,7 @@ urlpatterns = [
     urls.path("group/<int:group_pk>/item/<int:pk>", u_views.ItemUsageDetailView.as_view(), name="item_usage_detail"),
     urls.path(
         "group/<int:group_pk>/item/<int:pk>/edit", u_views.ItemUsageUpdateView.as_view(), name="item_usage_update"),
+
+    urls.path("on_date/<slug:given_date>", u_views.UsageOnGivenDateView.as_view(), name="usage_on_given_date"),
+
 ]

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}By Date{% endblock %}
+
+{% block styles %}
+<style>
+table {
+    {#border: black 1px solid;#}
+}
+td {
+    border-left: lightgrey 1px solid;
+    border-top: black 1px solid;
+    padding-left: 0.5em;
+    padding-right: 0.5em;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div>
+Given date: {{ given_date }}
+</div>
+<div>
+<table>
+<thead>
+<tr>
+    <th>Price</th>
+    <th>Description</th>
+    <th>Category</th>
+    <th>Usage Form</th>
+</tr>
+</thead>
+<tbody>
+{% for ui in used_items %}
+    <tr>
+        <td class="right-align">${{ ui.price|floatformat:2|intcomma }}</td>
+        <td>{{ ui.description }}</td>
+        <td>{{ ui.category }}</td>
+        <td>{{ ui.usage_group }}</td>
+    </tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<ul>
+    <li><a href="{% url "usage:homepage" %}">Homepage</a></li>
+</ul>
+{% endblock %}
