@@ -134,6 +134,18 @@ class ItemUsage(models.Model):
         OTHER: "Other",
     }
 
+    ENTREE = "entree"
+    SIDE = "side"
+    DESSERT = "dessert"
+    BREAD = "bread"
+    MEAL_PART_CHOICES = {
+        ENTREE: "Entree",
+        SIDE: "Side",
+        DESSERT: "Dessert",
+        BREAD: "Bread",
+        OTHER: "Other",
+    }
+
     usage_group = models.ForeignKey(
         "usage.UsageGroup", on_delete=models.CASCADE, related_name="used_items", related_query_name="used_items")
     for_dow = models.CharField(max_length=1024, choices=FOR_DOW_CHOICES, default=NO_SPECIFIC_DAY, blank=False)
@@ -145,6 +157,10 @@ class ItemUsage(models.Model):
     for_date = models.DateField(blank=True, null=True)
     category = models.CharField(max_length=1024, choices=CATEGORY_CHOICES, default=CONGREGATE, blank=False)
     recorded_date = models.DateField(null=True, blank=True, default=None)
+    quantity = models.IntegerField(default=0, help_text="How many on the packages were used")
+    used_size = models.CharField(max_length=1024, null=True, blank=True, help_text="The size of each package used")
+    comment = models.TextField(null=True, blank=True, help_text="A further description for this specific instance of usage")
+    meal_part = models.CharField(max_length=64, choices=MEAL_PART_CHOICES, default=OTHER, blank=False)
 
     objects = ItemUsageManager()
 

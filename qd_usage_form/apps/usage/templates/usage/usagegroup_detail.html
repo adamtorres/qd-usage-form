@@ -8,7 +8,7 @@
 <div>
 <ul>
     {% for iu in object.used_items.all %}
-        <li><a href="{% url "usage:item_usage_update" group_pk=object.pk pk=iu.pk %}">{{ iu }}</a></li>
+        <li><a href="{% url "usage:item_usage_update" group_pk=object.pk pk=iu.pk %}">{{ iu }}</a>, used on <a href="{% url "usage:usage_on_given_date" given_date=iu.for_date %}">{{ iu.for_date }}</a></li>
     {% endfor %}
 </ul>
 </div>
